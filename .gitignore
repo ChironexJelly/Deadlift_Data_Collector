@@ -1,0 +1,17 @@
+# Python virtual environments
+.venv/
+.venv1/
+env/
+venv/
+
+# Recordings and large data files
+recordings/
+recordings_raw/
+
+# Python compiled files
+__pycache__/
+*.pyc
+
+# Operating System temporary files
+.DS_Store
+Thumbs.db
