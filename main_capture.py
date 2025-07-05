@@ -20,7 +20,7 @@ from utils.uuid_generator import generate_human_session_id
 
 
 def main():
-    print("🎥 Deadlift Multi-Camera Capture")
+    print(" Deadlift Multi-Camera Capture")
 
     # Get user input
     lifter_name = input("👤 Lifter's name: ").strip()
@@ -29,7 +29,7 @@ def main():
     os.makedirs(session_folder, exist_ok=True)
 
     # Choose input source
-    print("\n📡 Input source type:")
+    print("\n Input source type:")
     print("1. Camera stream (default)")
     print("2. Video file(s)")
     choice = input("Select input [1/2]: ").strip()
@@ -38,22 +38,22 @@ def main():
     is_video = False
 
     if choice == "2":
-        print("\n🎞️ VIDEO MODE SELECTED")
-        cam_front = input("➡️ Path to front video file: ").strip()
-        cam_side = input("➡️ Path to side video file: ").strip()
+        print("\n VIDEO MODE SELECTED")
+        cam_front = input(" Path to front video file: ").strip()
+        cam_side = input(" Path to side video file: ").strip()
         camera_sources = {
             "front": cam_front or "Training_data/OG Deadlift feather.mp4",  # Ensure these paths are correct
             "side": cam_side or "Training_data/OG Deadlift feather.mp4"  # Check your video file names!
         }
         is_video = True
     else:
-        print("\n📷 CAMERA MODE SELECTED")
+        print("\n CAMERA MODE SELECTED")
         camera_sources = {
             "front": 0,
             "side": 1,  # Change if needed
         }
 
-    print("📡 Starting camera feeds...")
+    print(" Starting camera feeds...")
     cam_manager = MultiCameraCaptureManager(camera_sources, session_folder, is_video=is_video)
     holistic = HolisticTracker()
     rep_counter = RepCounter(output_folder=session_folder)
@@ -74,7 +74,7 @@ def main():
     }
 
     for cam_name in camera_sources.keys():
-        window_name = f"📷 {cam_name}"
+        window_name = f" {cam_name}"
         cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(window_name, display_width, display_height)
         cv2.moveWindow(window_name, window_positions[cam_name][0], window_positions[cam_name][1])
@@ -86,7 +86,7 @@ def main():
     while True:
         frames = cam_manager.read_all_frames()
         if any(f is None for f in frames.values()):
-            print("⚠️ One or more streams ended.")
+            print("️ One or more streams ended.")
             break
 
         output_frames_for_writing = {}
@@ -245,22 +245,22 @@ def main():
 
         key = cv2.waitKey(1)
         if key & 0xFF == ord("q"):
-            print("\n🛑 Session ended by user.")
+            print("\n Session ended by user.")
             break
         elif key & 0xFF == ord("r"):
             if not is_recording:
                 is_recording = True
-                print("▶️ Recording started!")
+                print(" Recording started!")
         elif key & 0xFF == ord("s"):
             if is_recording:
                 is_recording = False
-                print("⏸️ Recording paused.")
+                print("️ Recording paused.")
 
     cam_manager.release_all()
     saver.save_all()
     cv2.destroyAllWindows()
 
-    # 🧾 Save summary report
+    #  Save summary report
     durations = rep_counter.rep_durations if hasattr(rep_counter, 'rep_durations') else []
     avg_duration = round(sum(durations) / len(durations), 2) if durations else 0
 
@@ -276,7 +276,7 @@ def main():
         for k, v in summary.items():
             f.write(f"{k}: {v}\n")
 
-    print(f"📁 Summary saved: {summary_path}")
+    print(f" Summary saved: {summary_path}")
 
 
 if __name__ == "__main__":

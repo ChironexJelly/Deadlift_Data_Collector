@@ -118,7 +118,7 @@ def create_writers(frame_width, frame_height, fps):
         return True
 
     except IOError as e:
-        print(f"🔴 Error creating writers: {e}")
+        print(f" Error creating writers: {e}")
         release_writers() # Clean up any writers that might have opened if an error occurs
         return False
 
@@ -129,16 +129,16 @@ def release_writers():
     if front_video_writer is not None:
         front_video_writer.release()
         front_video_writer = None
-        print("✅ Front video writer released.")
+        print(" Front video writer released.")
     if side_video_writer is not None:
         side_video_writer.release()
         side_video_writer = None
-        print("✅ Side video writer released.")
+        print(" Side video writer released.")
     if landmark_data_file is not None:
         landmark_data_file.close() # Close the file
         landmark_data_file = None
         csv_writer = None
-        print("✅ Landmark data file closed.")
+        print(" Landmark data file closed.")
 
 # --- Main Application Logic ---
 def main():
@@ -162,11 +162,11 @@ def main():
 
     # Check if cameras opened successfully
     if not cam_front.isOpened():
-        print(f"🔴 Error: Could not open front camera (ID {FRONT_CAM_ID}). Please check connection and try again.")
+        print(f" Error: Could not open front camera (ID {FRONT_CAM_ID}). Please check connection and try again.")
         holistic.close() # Close MediaPipe if cameras fail
         return
     if not cam_side.isOpened():
-        print(f"🔴 Error: Could not open side camera (ID {SIDE_CAM_ID}). Please check connection and try again.")
+        print(f" Error: Could not open side camera (ID {SIDE_CAM_ID}). Please check connection and try again.")
         holistic.close()
         cam_front.release() # Release the first camera if the second fails
         return
@@ -201,7 +201,7 @@ def main():
         ret2, frame2_raw = cam_side.read()
 
         if not ret1 or not ret2:
-            print("🔴 Could not read from one or both cameras. Breaking loop and exiting.")
+            print(" Could not read from one or both cameras. Breaking loop and exiting.")
             break # Exit the loop if a camera fails
 
         # --- MediaPipe Processing (on front camera's raw frame) ---
@@ -252,7 +252,7 @@ def main():
                 side_video_writer.write(cv2.resize(frame2_raw, (target_width, target_height)))
             else:
                 # This block should ideally not be reached if create_writers was successful
-                print("🔴 Recording state is RECORDING but video writers are not initialized. Stopping recording.")
+                print(" Recording state is RECORDING but video writers are not initialized. Stopping recording.")
                 recording_state = "READY"
                 release_writers() # Attempt to clean up
 
@@ -262,7 +262,7 @@ def main():
                 csv_writer.writerow(landmark_row)
             else:
                 # This block should ideally not be reached if create_writers was successful
-                print("🔴 Recording state is RECORDING but CSV writer is not initialized. Stopping recording.")
+                print(" Recording state is RECORDING but CSV writer is not initialized. Stopping recording.")
                 recording_state = "READY"
                 release_writers()
 
@@ -284,7 +284,7 @@ def main():
 
         if key == ord("r"): # 'R' key to Start/Resume recording
             if recording_state == "READY":
-                print("▶️ Starting new recording session...")
+                print(" Starting new recording session...")
                 # Attempt to create new writers; if successful, change state to RECORDING
                 if create_writers(target_width, target_height, target_recording_fps):
                     recording_state = "RECORDING"
@@ -292,26 +292,26 @@ def main():
                     # If writers could not be created (e.g., permission issue), stay in READY
                     recording_state = "READY"
             elif recording_state == "PAUSED":
-                print("▶️ Resuming recording...")
+                print(" Resuming recording...")
                 recording_state = "RECORDING"
             else: # Already RECORDING
-                print("⚠️ Already recording. Press 'S' to stop first, or 'P' to pause.")
+                print("️ Already recording. Press 'S' to stop first, or 'P' to pause.")
         elif key == ord("p"): # 'P' key to Pause/Resume recording
             if recording_state == "RECORDING":
-                print("⏸️ Pausing recording...")
+                print(" Pausing recording...")
                 recording_state = "PAUSED"
             elif recording_state == "PAUSED":
-                print("▶️ Resuming recording...")
+                print(" Resuming recording...")
                 recording_state = "RECORDING"
             else: # READY or not recording
-                print("⚠️ Not recording to pause.")
+                print(" Not recording to pause.")
         elif key == ord("s"): # 'S' key to Stop and Save recording
             if recording_state == "RECORDING" or recording_state == "PAUSED":
-                print("⏹️ Stopping and saving current recording...")
+                print(" Stopping and saving current recording...")
                 release_writers() # This closes and saves the files
                 recording_state = "READY" # Reset state to ready for a new recording
             else: # No active recording
-                print("⚠️ No active recording to stop.")
+                print(" No active recording to stop.")
         elif key == ord("q"): # 'Q' key to Quit
             print("Exiting application.")
             break # Exit the main while loop

@@ -43,11 +43,11 @@ class RepCounter:
                 if rom >= self.min_rom:
                     self.reps += 1
                     self.rep_durations.append(duration)
-                    print(f"✅ Rep counted: {self.reps} (ROM: {rom:.1f}, duration: {duration:.2f}s)")
+                    print(f" Rep counted: {self.reps} (ROM: {rom:.1f}, duration: {duration:.2f}s)")
                 else:
-                    print(f"⚠️ ROM too low. (ROM: {rom:.1f}, required: {self.min_rom})")
+                    print(f" ROM too low. (ROM: {rom:.1f}, required: {self.min_rom})")
 
-                # ✅ Critical: Reset to start next rep
+                #  Critical: Reset to start next rep
                 self.state = "waiting_down"
                 self.rep_start_time = None
                 self.rep_min_angle = None

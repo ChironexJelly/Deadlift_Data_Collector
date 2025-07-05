@@ -37,4 +37,4 @@ class DataSaver:
             with open(path, "w") as f:
                 json.dump(data, f, indent=2)
 
-        print("✅ All data saved.")
+        print(" All data saved.")
