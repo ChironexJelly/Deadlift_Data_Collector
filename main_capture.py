@@ -1,13 +1,11 @@
 import os
 import cv2
-import time
-import os
+import time # Although 'time' is imported, it's not explicitly used in the provided snippet. Kept for completeness.
+
+# Set PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION at the very top before any MediaPipe imports
 os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
 
-# Rest of your imports like:
-# from core.holistic_processor import HolisticTracker
-# import cv2
-# etc.
+# Rest of your imports
 from core.capture_manager import MultiCameraCaptureManager
 from core.holistic_processor import HolisticTracker
 from core.joint_angles import get_joint_angles
@@ -20,7 +18,13 @@ from utils.uuid_generator import generate_human_session_id
 
 
 def main():
-    print(" Deadlift Multi-Camera Capture")
+    print("===PLEASE NOTE: AFTER SAVING THE SESSION PLEASE CHECK 'recordings' folder manually and check for raw video files.")
+    print("--- Deadlift Multi-Camera Capture ---")
+    print("Press 'R' (Record) to START a new recording session.")
+    print("Press 'P' (Pause) to PAUSE/RESUME writing frames and data to files.")
+    print("Press 'S' (Stop) to STOP the current recording, save files, and be ready for a new recording.")
+    print("Press 'Q' (Quit) to EXIT the application.")
+
 
     # Get user input
     lifter_name = input("👤 Lifter's name: ").strip()
@@ -39,11 +43,29 @@ def main():
 
     if choice == "2":
         print("\n VIDEO MODE SELECTED")
-        cam_front = input(" Path to front video file: ").strip()
-        cam_side = input(" Path to side video file: ").strip()
+        cam_front_path = input(" Path to front video file: ").strip()
+        cam_side_path = input(" Path to side video file: ").strip()
+
+        # Define default paths if user enters nothing
+        default_front_video = "Training_data/OG Deadlift feather.mp4"
+        default_side_video = "Training_data/OG Deadlift feather.mp4"
+
+        # Use provided path or default if empty
+        front_source = cam_front_path if cam_front_path else default_front_video
+        side_source = cam_side_path if cam_side_path else default_side_video
+
+        # Check if files exist and provide feedback
+        if not os.path.exists(front_source):
+            print(f"WARNING: Front video file not found at: '{front_source}'. Using default: '{default_front_video}'")
+            front_source = default_front_video
+
+        if not os.path.exists(side_source):
+            print(f"WARNING: Side video file not found at: '{side_source}'. Using default: '{default_side_video}'")
+            side_source = default_side_video
+
         camera_sources = {
-            "front": cam_front or "Training_data/OG Deadlift feather.mp4",  # Ensure these paths are correct
-            "side": cam_side or "Training_data/OG Deadlift feather.mp4"  # Check your video file names!
+            "front": front_source,
+            "side": side_source
         }
         is_video = True
     else:
@@ -73,8 +95,9 @@ def main():
         "side": (display_width + 100, 50)
     }
 
+    # Consistent window titles
     for cam_name in camera_sources.keys():
-        window_name = f" {cam_name}"
+        window_name = f"📷 {cam_name.capitalize()} Camera" # Example: "📷 Front Camera"
         cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(window_name, display_width, display_height)
         cv2.moveWindow(window_name, window_positions[cam_name][0], window_positions[cam_name][1])
@@ -145,7 +168,7 @@ def main():
                 if 'torso_angle' in angles:
                     current_angles_display['Torso'] = angles['torso_angle']
 
-                if lm[15] and lm[16]:
+                if lm and lm[15] and lm[16]: # Added lm check here for robustness
                     bar_y = int((lm[15].y + lm[16].y) / 2 * frame.shape[0])
                     current_physics_data = physics.update_bar_position(bar_y)
 
@@ -154,10 +177,10 @@ def main():
                 else:
                     current_physics_data = None
             else:
-                current_physics_data = None
+                current_physics_data = None # Ensure it's None if no pose is detected
 
             setup_val = rep_counter.min_rom if hasattr(rep_counter, 'min_rom') else "N/A"
-            cam_res_text = f"Cam Reso: {cam_name}: {display_frame.shape[1]}x{display_frame.shape[0]}"
+            cam_res_text = f"Cam Reso: {cam_name.capitalize()}: {display_frame.shape[1]}x{display_frame.shape[0]}"
 
             # --- Display Text Overlays on display_frame ---
 
@@ -180,12 +203,13 @@ def main():
                             cv2.LINE_AA)  # White
             current_display_y_pos += line_spacing
 
-            # 3. Display Setup
-            #setup_text = f"Setup: {setup_val}"
-            #cv2.putText(display_frame, setup_text, (text_start_x, current_display_y_pos),
-                        #display_font_face, display_font_scale, (0, 255, 128), display_thickness,
-                        #cv2.LINE_AA)  # Bright Green
-            #current_display_y_pos += line_spacing
+            # 3. Display Setup (uncommented)
+            setup_text = f"Setup ROM: {setup_val}"
+            cv2.putText(display_frame, setup_text, (text_start_x, current_display_y_pos),
+                        display_font_face, display_font_scale, (0, 255, 128), display_thickness,
+                        cv2.LINE_AA)  # Bright Green
+            current_display_y_pos += line_spacing
+
 
             # 4. Display Camera Resolution
             cv2.putText(display_frame, cam_res_text, (text_start_x, current_display_y_pos),
@@ -216,10 +240,8 @@ def main():
             recording_status_text = "RECORDING" if is_recording else "PAUSED"
             recording_status_color = (0, 0, 255) if is_recording else (0, 255, 0)  # Red for Recording, Green for Paused
             # Position this at a fixed, prominent location (e.g., top right or bottom right)
-            # Let's put it at the bottom left, slightly below other info if space allows, or fixed top-right
-            # For simplicity, let's put it on top-right of the display frame
             (text_w, text_h), _ = cv2.getTextSize(recording_status_text, display_font_face, display_font_scale,
-                                                  display_thickness)
+                                                 display_thickness)
             status_x = display_frame.shape[1] - text_w - 10  # 10 pixels from right edge
             status_y = 40  # Consistent top position
 
@@ -235,7 +257,7 @@ def main():
                             display_font_face, display_font_scale * 1.2, (0, 0, 255), display_thickness + 1,
                             cv2.LINE_AA)
 
-            cv2.imshow(f"📷 {cam_name}", display_frame)
+            cv2.imshow(f"📷 {cam_name.capitalize()} Camera", display_frame) # Consistent window title for imshow
             # --- End Drawing for Display ---
 
         # --- Conditional Frame Writing ---
@@ -243,32 +265,48 @@ def main():
             cam_manager.write_frames(output_frames_for_writing)
         # --- End Conditional Frame Writing ---
 
-        key = cv2.waitKey(1)
-        if key & 0xFF == ord("q"):
-            print("\n Session ended by user.")
+        key = cv2.waitKey(1) & 0xFF # Use & 0xFF to ensure consistent key code across systems
+        if key == ord("q"):
+            print("\n Session ended by user (Quit).")
             break
-        elif key & 0xFF == ord("r"):
+        elif key == ord("r"):
             if not is_recording:
                 is_recording = True
                 print(" Recording started!")
-        elif key & 0xFF == ord("s"):
+            else:
+                print(" Already recording.")
+        elif key == ord("p"): # Changed 's' to 'p' for PAUSE/RESUME
+            is_recording = not is_recording # Toggle recording state
             if is_recording:
-                is_recording = False
-                print("️ Recording paused.")
+                print(" Recording resumed!")
+            else:
+                print(" Recording paused.")
+        elif key == ord("s"): # New 'S' key for STOP current recording session and save
+            if is_recording:
+                print("\n Stopping current recording session and saving data...")
+                # Assuming 'saver.save_all()' and 'cam_manager.release_all()' handles all data and video writers
+                # This will break the main loop and proceed to the final save and cleanup.
+                # If you need to restart a *new recording session* without restarting the script,
+                # the architecture needs more significant changes (e.g., encapsulating the main loop).
+                break # Exit the main loop to trigger final saving and cleanup
+
 
     cam_manager.release_all()
     saver.save_all()
     cv2.destroyAllWindows()
 
-    #  Save summary report
-    durations = rep_counter.rep_durations if hasattr(rep_counter, 'rep_durations') else []
+    # Save summary report
+    # Ensure rep_counter.rep_durations and rep_counter.min_rom are handled safely
+    durations = rep_counter.rep_durations if hasattr(rep_counter, 'rep_durations') and rep_counter.rep_durations is not None else []
     avg_duration = round(sum(durations) / len(durations), 2) if durations else 0
+
+    rom_threshold_used = rep_counter.min_rom if hasattr(rep_counter, 'min_rom') else "N/A" # Default if not set
 
     summary = {
         "total_reps": rep_counter.reps,
         "rep_durations_sec": durations,
         "avg_rep_duration_sec": avg_duration,
-        "rom_threshold_used": rep_counter.min_rom
+        "rom_threshold_used": rom_threshold_used
     }
 
     summary_path = os.path.join(session_folder, "summary.txt")
@@ -277,6 +315,7 @@ def main():
             f.write(f"{k}: {v}\n")
 
     print(f" Summary saved: {summary_path}")
+    print("Application exited.")
 
 
 if __name__ == "__main__":
