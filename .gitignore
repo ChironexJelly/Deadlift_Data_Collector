@@ -7,7 +7,7 @@ venv/
 # Recordings and large data files
 recordings/
 recordings_raw/
-
+Training_data/
 # Python compiled files
 __pycache__/
 *.pyc

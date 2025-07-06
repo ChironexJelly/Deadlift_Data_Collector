@@ -174,7 +174,7 @@ def main():
     # --- Set Camera Resolutions and Get FPS ---
     # These dimensions will be used for both display and recorded videos.
     target_width, target_height = 640, 480
-    target_recording_fps = 30 # Desired FPS for recorded video files
+    target_recording_fps = 60 # Desired FPS for recorded video files
 
     cam_front.set(cv2.CAP_PROP_FRAME_WIDTH, target_width)
     cam_front.set(cv2.CAP_PROP_FRAME_HEIGHT, target_height)
